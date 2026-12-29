@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مشغل الستريم</title>
+<meta name="description" content="مشغل ستريم عربي: الصق لينك HLS أو m3u، اختبره، وشغّله على الآيفون">
+<meta name="theme-color" content="#0b0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الستريم">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <h1>مشغل الستريم</h1>
+    <p class="sub">الصق لينك الستريم، اختبره، وشغّله</p>
+  </header>
+
+  <section class="card">
+    <label class="lbl" for="url">لينك الستريم</label>
+    <input id="url" type="url" inputmode="url" dir="ltr" placeholder="https://example.com/live.m3u8"
+           autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div class="row">
+      <button id="playBtn" class="btn primary" type="button">شغّل</button>
+      <button id="testBtn" class="btn" type="button">اختبر</button>
+    </div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <div id="results" class="results" hidden></div>
+  </section>
+
+  <section id="playerCard" class="card player" hidden>
+    <div class="video-wrap" id="videoWrap">
+      <video id="video" playsinline webkit-playsinline preload="metadata" poster=""></video>
+      <button id="bigPlay" class="bigplay" type="button" aria-label="تشغيل">▶</button>
+    </div>
+    <div id="nowPlaying" class="now"></div>
+    <div class="row">
+      <button id="toggleBtn" class="btn" type="button">تشغيل / وقف</button>
+      <button id="fullBtn" class="btn" type="button">شاشة كاملة</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row space">
+      <h2>اللينكات اللي جربتها</h2>
+      <button id="clearBtn" class="btn small ghost" type="button">امسح الكل</button>
+    </div>
+    <div id="saved" class="saved"></div>
+  </section>
+
+</div>
+<script src="hls.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
