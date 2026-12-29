@@ -114,17 +114,27 @@
   }
 
   function qualityLabel(attrs) {
-    var name = /NAME="([^"]+)"/i.exec(attrs);
-    if (name) return name[1];
     var res = /RESOLUTION=(\d+)x(\d+)/i.exec(attrs);
     var bw = /BANDWIDTH=(\d+)/i.exec(attrs);
+    var name = /NAME="([^"]+)"/i.exec(attrs);
     var out = '';
     if (res) out = res[2] + 'p';
+    else if (name) out = name[1];
     if (bw) {
       var mb = Math.round(parseInt(bw[1], 10) / 1000);
       out += (out ? ' · ' : '') + mb + ' kbps';
     }
     return out || 'جودة';
+  }
+
+  function variantHeight(attrs) {
+    var res = /RESOLUTION=(\d+)x(\d+)/i.exec(attrs);
+    return res ? parseInt(res[2], 10) : 0;
+  }
+
+  function variantBandwidth(attrs) {
+    var bw = /BANDWIDTH=(\d+)/i.exec(attrs);
+    return bw ? parseInt(bw[1], 10) : 0;
   }
 
   function parsePlaylist(text, base) {
@@ -140,7 +150,12 @@
           var j = i + 1;
           while (j < lines.length && lines[j].charAt(0) === '#') j++;
           if (j < lines.length) {
-            variants.push({ label: qualityLabel(line), url: absUrl(lines[j], base) });
+            variants.push({
+              label: qualityLabel(line),
+              url: absUrl(lines[j], base),
+              h: variantHeight(line),
+              bw: variantBandwidth(line)
+            });
             i = j;
           }
           continue;
@@ -298,8 +313,11 @@
         if (parsed.variants.length) {
           setStatus('شغال ✓ — ماستر فيه ' + parsed.variants.length + ' جودة. اختار جودة عشان يشغّل:', 'ok');
           remember(url, '', true, parsed.variants.length + ' جودة');
-          renderChoices('الجودات المتاحة', parsed.variants.map(function (v, i) {
-            return { label: v.label, url: v.url, tag: i === 0 ? 'الأعلى' : '' };
+          var sorted = parsed.variants.slice().sort(function (a, b) {
+            return (b.h - a.h) || (b.bw - a.bw);
+          });
+          renderChoices('الجودات المتاحة', sorted.map(function (v, i) {
+            return { label: v.label, url: v.url, tag: i === 0 ? 'أعلى جودة' : '' };
           }));
           return;
         }
