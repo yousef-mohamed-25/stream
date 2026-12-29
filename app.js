@@ -43,11 +43,17 @@
     renderSaved();
   }
 
+  function hostOf(u) {
+    try { return new URL(u).host; } catch (e) { return u; }
+  }
+
   function shortUrl(u) {
     try {
       var p = new URL(u);
-      var path = p.pathname.length > 46 ? p.pathname.slice(0, 22) + '…' + p.pathname.slice(-20) : p.pathname;
-      return p.host + path;
+      var segs = p.pathname.split('/').filter(Boolean);
+      var last = segs.length ? segs[segs.length - 1] : '';
+      if (last.length > 22) last = last.slice(0, 20) + '…';
+      return p.host + (last ? '/' + last : '');
     } catch (e) { return u; }
   }
 
@@ -68,7 +74,7 @@
       if (item.label) {
         var u = document.createElement('span');
         u.className = 'u';
-        u.textContent = shortUrl(item.url);
+        u.textContent = hostOf(item.url);
         main.appendChild(u);
       }
       main.addEventListener('click', function () { play(item.url, item.label || ''); });

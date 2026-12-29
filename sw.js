@@ -1,10 +1,10 @@
-var CACHE = 'stream-shell-v7';
+var CACHE = 'stream-shell-v8';
 var ASSETS = [
   './',
   'index.html',
-  'styles.css?v=7',
-  'app.js?v=7',
-  'hls.min.js?v=7',
+  'styles.css?v=8',
+  'app.js?v=8',
+  'hls.min.js?v=8',
   'manifest.webmanifest',
   'icon-180.png',
   'icon-192.png',
