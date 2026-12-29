@@ -1,10 +1,10 @@
-var CACHE = 'stream-shell-v4';
+var CACHE = 'stream-shell-v5';
 var ASSETS = [
   './',
   'index.html',
-  'styles.css',
-  'app.js',
-  'hls.min.js',
+  'styles.css?v=5',
+  'app.js?v=5',
+  'hls.min.js?v=5',
   'manifest.webmanifest',
   'icon-180.png',
   'icon-192.png',
