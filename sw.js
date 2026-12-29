@@ -1,4 +1,4 @@
-var CACHE = 'stream-shell-v3';
+var CACHE = 'stream-shell-v4';
 var ASSETS = [
   './',
   'index.html',
@@ -31,29 +31,20 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // الستريمس تروح على النت مباشرة
 
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then(function (res) {
+  // نت الأول (عشان أي تحديث يوصل فورًا)، ولو مفيش نت نرجع للنسخة المحفوظة
+  e.respondWith(
+    fetch(req).then(function (res) {
+      if (res && res.ok) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        return res;
-      }).catch(function () {
-        return caches.match(req).then(function (hit) { return hit || caches.match('index.html'); });
-      })
-    );
-    return;
-  }
-
-  e.respondWith(
-    caches.match(req).then(function (hit) {
-      var net = fetch(req).then(function (res) {
-        if (res && res.ok) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      }).catch(function () { return hit; });
-      return hit || net;
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(req).then(function (hit) {
+        if (hit) return hit;
+        if (req.mode === 'navigate') return caches.match('index.html');
+        return new Response('', { status: 504, statusText: 'offline' });
+      });
     })
   );
 });
