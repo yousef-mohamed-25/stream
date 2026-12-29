@@ -448,7 +448,10 @@
 
   video.addEventListener('play', function () { bigPlay.hidden = true; });
   video.addEventListener('pause', function () { if (!video.ended) bigPlay.hidden = false; });
-  video.addEventListener('playing', function () { setStatus('', ''); });
+  video.addEventListener('playing', function () {
+    setStatus('', '');
+    if (currentUrl) remember(currentUrl, '', true, 'بيتشغل');
+  });
   video.addEventListener('error', function () {
     var t = videoErrorText();
     if (t) setStatus(t, 'bad');
