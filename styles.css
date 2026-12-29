@@ -74,9 +74,9 @@ h2{font-size:20px;margin:0;font-weight:800}
 .saved{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .saved:empty::after{content:"لسه مفيش لينكات. الصق لينك فوق واختبره.";color:var(--dim);font-size:16px}
 .srow{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.smain{flex:1;min-width:0;background:none;border:none;color:var(--txt);font-family:inherit;text-align:right;padding:0;cursor:pointer}
-.smain .u{display:block;font-size:15px;color:var(--dim);word-break:break-all;direction:ltr;text-align:left;line-height:1.35}
-.smain .n{display:block;font-size:17px;font-weight:800;margin-bottom:2px}
+.smain{flex:1;min-width:0;display:block;overflow:hidden;background:none;border:none;color:var(--txt);font-family:inherit;text-align:right;padding:0;cursor:pointer}
+.smain .u{display:block;font-size:14px;color:var(--dim);direction:ltr;text-align:left;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.smain .n{display:block;font-size:17px;font-weight:800;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .mark{font-size:15px;font-weight:800;flex:0 0 auto;padding:4px 8px;border-radius:8px}
 .mark.ok{color:var(--accent);background:rgba(46,230,168,.12)}
 .mark.bad{color:var(--bad);background:rgba(255,107,107,.12)}

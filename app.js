@@ -64,11 +64,13 @@
       var name = document.createElement('span');
       name.className = 'n';
       name.textContent = item.label || shortUrl(item.url);
-      var u = document.createElement('span');
-      u.className = 'u';
-      u.textContent = item.url;
       main.appendChild(name);
-      main.appendChild(u);
+      if (item.label) {
+        var u = document.createElement('span');
+        u.className = 'u';
+        u.textContent = shortUrl(item.url);
+        main.appendChild(u);
+      }
       main.addEventListener('click', function () { play(item.url, item.label || ''); });
 
       var mark = document.createElement('span');
