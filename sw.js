@@ -1,4 +1,4 @@
-var CACHE = 'stream-shell-v1';
+var CACHE = 'stream-shell-v2';
 var ASSETS = [
   './',
   'index.html',

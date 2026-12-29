@@ -298,7 +298,6 @@
         if (parsed.variants.length) {
           setStatus('شغال ✓ — ماستر فيه ' + parsed.variants.length + ' جودة. اختار جودة عشان يشغّل:', 'ok');
           remember(url, '', true, parsed.variants.length + ' جودة');
-          var first = parsed.variants[0];
           renderChoices('الجودات المتاحة', parsed.variants.map(function (v, i) {
             return { label: v.label, url: v.url, tag: i === 0 ? 'الأعلى' : '' };
           }));
@@ -331,24 +330,67 @@
       .catch(function (err) {
         clearTimeout(timer);
         if (err && err.name === 'AbortError') {
-          setStatus('السيرفر خد وقت طويل ومردش (٢٠ ثانية). جرّب تشغّله على طول.', 'warn');
-          remember(url, '', null, 'timeout');
-          offerDirectPlay(url);
-          return;
+          setStatus('السيرفر خد وقت طويل ومردش (٢٠ ثانية). بجرّب أشغّله على طول…', 'busy');
+        } else {
+          setStatus('المتصفح منع يقرا اللينك (CORS). بجرّب أشغّله على طول…', 'busy');
         }
-        setStatus('المتصفح منع يقرا اللينك (CORS) أو مفيش اتصال. مش معناها إنه مش شغال — دوس «جرّب تشغيله على طول».', 'warn');
-        remember(url, '', null, 'CORS');
-        offerDirectPlay(url);
+        probeThen(url);
       });
   }
 
-  function offerDirectPlay(url) {
+  function probePlayable(url) {
+    return new Promise(function (resolve) {
+      var v = document.createElement('video');
+      v.muted = true;
+      v.setAttribute('playsinline', '');
+      v.setAttribute('webkit-playsinline', '');
+      v.preload = 'metadata';
+      var done = false;
+      function finish(ok, why) {
+        if (done) return;
+        done = true;
+        clearTimeout(t);
+        v.removeAttribute('src');
+        try { v.load(); } catch (e) {}
+        resolve({ ok: ok, why: why || '' });
+      }
+      var t = setTimeout(function () { finish(false, 'timeout'); }, 12000);
+      v.addEventListener('loadedmetadata', function () { finish(true); });
+      v.addEventListener('canplay', function () { finish(true); });
+      v.addEventListener('error', function () { finish(false, 'error'); });
+      v.src = url;
+      try { v.load(); } catch (e) {}
+    });
+  }
+
+  function probeThen(url) {
+    var nativeHls = video.canPlayType('application/vnd.apple.mpegurl');
+    if (!nativeHls) {
+      setStatus('المتصفح منع يقرا اللينك (CORS) أو مفيش اتصال. مش معناها إنه مش شغال — دوس «جرّب تشغيله على طول».', 'warn');
+      remember(url, '', null, 'CORS');
+      offerDirectPlay(url);
+      return;
+    }
+    probePlayable(url).then(function (r) {
+      if (r.ok) {
+        setStatus('شغال ✓ — الستريم بيحمّل في سفاري. (المتصفح منع قراءة قائمة الجودات عشان CORS، بس التشغيل نفسه شغال.)', 'ok');
+        remember(url, '', true, 'بيتشغل');
+        offerDirectPlay(url, 'شغّله ▶');
+      } else {
+        setStatus('اللينك مردش على سفاري (' + (r.why === 'timeout' ? 'خد وقت طويل' : 'فشل التحميل') + '). جرّب تشغّله على طول يمكن يشتغل.', 'warn');
+        remember(url, '', false, 'فشل التحميل');
+        offerDirectPlay(url);
+      }
+    });
+  }
+
+  function offerDirectPlay(url, label) {
     clearResults();
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'item';
     var s = document.createElement('span');
-    s.textContent = 'جرّب تشغيله على طول ▶';
+    s.textContent = label || 'جرّب تشغيله على طول ▶';
     b.appendChild(s);
     b.addEventListener('click', function () { play(url, ''); });
     results.appendChild(b);
